@@ -132,7 +132,7 @@ body.bare .screen-area{border-radius:0}
 .row:active{transform:scale(.98)}
 .row .meta{flex:1;min-width:0}
 .row .meta b{display:block;font-size:16px}
-.row .meta span{display:block;font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta > span{display:block;font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .match{display:inline-block;font-size:11.5px;font-weight:700;color:var(--teal);background:var(--teal-xl);padding:2px 8px;border-radius:999px;margin-left:4px;vertical-align:2px}
 
 .reco{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:2px 20px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -198,6 +198,30 @@ body.bare .screen-area{border-radius:0}
 .stars{display:flex;gap:4px;margin-top:10px}
 .stars button{background:none;border:0;padding:0;cursor:pointer;color:#d9cfbf}
 .stars button.on{color:var(--gold)}
+
+/* ads */
+.adbar{position:absolute;left:10px;right:10px;bottom:94px;height:56px;z-index:39;background:var(--white);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;box-shadow:0 4px 14px rgba(31,59,56,.10);transition:transform .3s, opacity .3s;cursor:pointer}
+.adbar.hide{opacity:0;transform:translateY(16px);pointer-events:none}
+.adbar .ad-inner{display:flex;align-items:center;gap:10px;flex:1;min-width:0;animation:fadeIn .4s ease both}
+.ad-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none}
+.ad-t{flex:1;min-width:0}
+.ad-t b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-t > span{font-size:12.5px;color:var(--ink-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-tag{font-size:9.5px;font-weight:700;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;letter-spacing:.3px}
+.ad-cta{background:var(--teal);color:#fff;border:0;border-radius:999px;font:600 12.5px var(--sans);padding:7px 12px;cursor:pointer;flex:none}
+.ad-x{background:none;border:0;color:var(--ink-3);font-size:18px;line-height:1;cursor:pointer;padding:4px;flex:none}
+.phone.ads-on .screen .content{padding-bottom:170px}
+.adpop{position:absolute;right:12px;bottom:160px;width:216px;z-index:45;background:var(--white);border-radius:20px;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,40,38,.18);padding:12px 12px 14px;transform:translateY(16px) scale(.96);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.adpop.show{opacity:1;transform:none;pointer-events:auto}
+.adpop .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.adpop .top small{font-size:10.5px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;text-transform:uppercase}
+.adpop .hero{height:54px;border-radius:12px;display:grid;place-items:center;font-size:30px;margin-bottom:8px}
+.adpop b{font-size:15px;display:block}
+.adpop p{font-size:13px;color:var(--ink-2);margin:3px 0 10px;line-height:1.35}
+.adpop .ad-cta{width:100%;padding:9px}
+.adpop .timer{position:absolute;left:0;bottom:0;height:3px;background:var(--teal-l);width:100%}
+.adpop.show .timer{animation:adtimer 9s linear forwards}
+@keyframes adtimer{to{width:0}}
 
 /* chat */
 .chat .content{padding:0;display:flex;flex-direction:column}
@@ -312,6 +336,8 @@ details p{margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.45}
         </div>
         <div id="view"></div>
         <nav class="tabbar hide" id="tabbar"></nav>
+        <div class="adbar hide" id="adbar"></div>
+        <div class="adpop" id="adpop"></div>
         <div class="overlay" id="overlay" onclick="closeSheet()"></div>
         <div class="sheet" id="sheet"><div class="grab"></div><div class="sc" id="sheetContent"></div></div>
         <div class="alert" id="alert"></div>
@@ -418,7 +444,7 @@ function freshState(){
       aisha:[{f:'them',t:'Hey! Saw we’re a great match — want to swap Stats for Marketing?'}],
     },
     unread:{aisha:1},
-    settings:{notif:true, privacy:false, large:false, hideEmail:true},
+    settings:{notif:true, privacy:false, large:false, hideEmail:true, premium:false},
   };
 }
 
@@ -501,6 +527,7 @@ function updateTabbar(name){
   const unread = Object.values(state.unread||{}).reduce((a,b)=>a+b,0);
   const pending = state.sessions.filter(s=>s.status==='pending').length;
   const items = [['home','i-home','Home'],['explore','i-search','Explore'],['sessions','i-cal','Sessions'],['messages','i-chat','Messages'],['profile','i-user','Profile']];
+  updateAd(name);
   tb.innerHTML = items.map(([id,icon,label])=>`<button class="${active===id?'on':''}" onclick="tab('${id}')">${ic(icon,25)}<span>${label}</span>${id==='messages'&&unread?`<span class="badge">${unread}</span>`:''}${id==='sessions'&&pending?`<span class="badge">${pending}</span>`:''}</button>`).join('');
 }
 
@@ -736,6 +763,9 @@ const SCREENS = {
         ${row('#7a6aa8','i-access','Accessibility','Larger text',`<button class="toggle ${st.large?'on':''}"></button>`,"toggleSetting('large')")}
       </div>
       <div class="list">
+        ${row('#e3a83b','i-gem','PeerConnect Premium','No ads · €2.99/month',`<button class="toggle ${st.premium?'on':''}"></button>`,"toggleSetting('premium')")}
+      </div>
+      <div class="list">
         ${row('#6f8f5e','i-help','Help & Support','',chev,"openHelp()")}
         ${row('#8a9c99','i-gear','Account Settings','',chev,"openAccount()")}
       </div>
@@ -778,11 +808,11 @@ function saveProfile(edit){
 }
 function openStudent(id){ closeSheet(true); nav('student',{id}); }
 function renderExploreList(){
-  const box=document.getElementById('ex-list'); if(!box) return;
+  const box=document.querySelector('#view .screen.current #ex-list'); if(!box) return;
   const q=ui.exploreQ.toLowerCase().trim(); const f=ui.exploreF;
   const list = ranked().filter(s=>(f==='All'||s.teach.includes(f)) && (!q || s.name.toLowerCase().includes(q) || s.teach.some(t=>t.toLowerCase().includes(q))));
   box.innerHTML = `<div style="font-size:13px;color:var(--ink-3);margin:0 0 10px 4px">${list.length} student${list.length===1?'':'s'} · sorted by best match</div>` +
-   (list.length? list.map(s=>`<div class="row" onclick="openStudent('${s.id}')">${avatar(s,54,true)}<div class="meta"><b>${esc(s.name)} <span class="match">${matchPct(s)}%</span></b><span>${s.teach.slice(0,2).join(' • ')}</span><span>Available ${s.days.join(', ')}</span></div><button class="pill">View</button></div>`).join('')
+   (list.length? list.map((s,i)=>`<div class="row" onclick="openStudent('${s.id}')">${avatar(s,54,true)}<div class="meta"><b>${esc(s.name)} <span class="match">${matchPct(s)}%</span></b><span>${s.teach.slice(0,2).join(' • ')}</span><span>Available ${s.days.join(', ')}</span></div><button class="pill">View</button></div>` + (i===2 && adsOn() ? nativeAd() : '')).join('')
     : `<div class="empty">${ic('i-search',48)}<b>No students found</b>Try another subject or name.</div>`);
 }
 function studentMore(id){
@@ -863,7 +893,8 @@ function sendMsg(id, text){
 const curName = () => (document.querySelector('#view .screen.current')||{}).dataset?.name;
 
 /* settings */
-function toggleSetting(k){ state.settings[k]=!state.settings[k]; save(); applySettings(); refresh(); if(k==='notif') showBanner('Notifications', state.settings.notif?'Turned on — you’ll get session reminders.':'Turned off.', 'i-bell'); }
+function toggleSetting(k){ state.settings[k]=!state.settings[k]; save(); applySettings(); refresh(); if(k==='notif') showBanner('Notifications', state.settings.notif?'Turned on — you’ll get session reminders.':'Turned off.', 'i-bell');
+  if(k==='premium'){ hideAdPop(); showBanner('PeerConnect Premium', state.settings.premium?'You’re Premium — ads are gone ✨ (demo)':'Back to the free plan with ads.', 'i-gem'); } }
 function applySettings(){ document.getElementById('phone').classList.toggle('large', !!state.settings.large); }
 function openPrivacy(){
   const st=state.settings;
@@ -918,6 +949,52 @@ function showBanner(title, body, icon='i-bell'){
   clearTimeout(bannerT); bannerT=setTimeout(hideBanner, 3600);
 }
 function hideBanner(){ document.getElementById('banner').classList.remove('show'); }
+
+/* ================= ADS (fictional sponsors, demo) ================= */
+const ADS = [
+  {name:'StudyBrew Café', text:'2-for-1 coffee for study pairs', long:'Show this ad at the counter and get two coffees for the price of one when you study together.', cta:'Get offer', icon:'☕', bg:'#f5dfc6'},
+  {name:'LinguaLoop', text:'Practice Spanish 10 min a day', long:'Bite-size speaking practice with native tutors. First week free for students.', cta:'Try free', icon:'🗣️', bg:'#d8ebe7'},
+  {name:'QuantPrep', text:'Mock exams for your Stats final', long:'Timed practice exams with step-by-step solutions. 20% off with your student email.', cta:'Learn more', icon:'📊', bg:'#e4def3'},
+  {name:'Campus Print Co.', text:'Print your slides for 5¢ a page', long:'Upload your deck, pick it up on campus in 30 minutes.', cta:'Order', icon:'🖨️', bg:'#e8efe0'},
+  {name:'CareerLaunch Fair', text:'Meet 40+ recruiters on campus', long:'Bring your CV and meet companies hiring interns this spring. Free entry.', cta:'Register', icon:'💼', bg:'#f6dcd5'},
+];
+let adIdx = 0, adClosedUntil = 0, lastPop = Date.now(), popIdx = 2, popT;
+const adsOn = () => !state.settings.premium;
+function adHtml(a){ return `<div class="ad-inner"><div class="ad-ic" style="background:${a.bg}">${a.icon}</div><div class="ad-t"><b>${esc(a.name)}<span class="ad-tag">AD</span></b><span>${esc(a.text)}</span></div></div><button class="ad-cta" onclick="event.stopPropagation();adClick(${ADS.indexOf(a)})">${esc(a.cta)}</button><button class="ad-x" aria-label="Close ad" onclick="event.stopPropagation();closeAdBar()">×</button>`; }
+function updateAd(name){
+  const name_ = name || curName();
+  const show = adsOn() && !!state.user && SCREENS[name_] && SCREENS[name_].tabbar && Date.now() > adClosedUntil;
+  const bar = document.getElementById('adbar');
+  if(show && bar.classList.contains('hide')) bar.innerHTML = adHtml(ADS[adIdx]);
+  bar.classList.toggle('hide', !show);
+  bar.onclick = () => adClick(adIdx);
+  document.getElementById('phone').classList.toggle('ads-on', show);
+  if(!adsOn() || !SCREENS[name_] || !SCREENS[name_].tabbar) hideAdPop();
+}
+function rotateAd(){
+  const bar = document.getElementById('adbar');
+  if(bar.classList.contains('hide')) return;
+  adIdx = (adIdx + 1) % ADS.length; bar.innerHTML = adHtml(ADS[adIdx]);
+}
+function closeAdBar(){ adClosedUntil = Date.now() + 60000; updateAd(); }
+function adClick(i){ hideAdPop(); showBanner(ADS[i].name, 'Opening sponsor offer… (demo ad)', 'i-gem'); }
+function nativeAd(){ const a = ADS[(adIdx + 1) % ADS.length];
+  return `<div class="row" style="background:${a.bg};border-color:transparent" onclick="adClick(${ADS.indexOf(a)})"><div class="ad-ic" style="width:54px;height:54px;border-radius:50%;background:var(--white);font-size:26px">${a.icon}</div><div class="meta"><b>${esc(a.name)} <span class="ad-tag">SPONSORED</span></b><span>${esc(a.text)}</span></div><button class="pill">${esc(a.cta)}</button></div>`; }
+function showAdPop(){
+  const a = ADS[popIdx % ADS.length]; popIdx++;
+  const p = document.getElementById('adpop');
+  p.innerHTML = `<div class="top"><small>Sponsored</small><button class="ad-x" aria-label="Close" onclick="hideAdPop()">×</button></div>
+    <div class="hero" style="background:${a.bg}">${a.icon}</div><b>${esc(a.name)}</b><p>${esc(a.long)}</p>
+    <button class="ad-cta" onclick="adClick(${ADS.indexOf(a)})">${esc(a.cta)}</button><div class="timer"></div>`;
+  p.classList.remove('show'); void p.offsetWidth; p.classList.add('show');
+  lastPop = Date.now(); clearTimeout(popT); popT = setTimeout(hideAdPop, 9000);
+}
+function hideAdPop(){ document.getElementById('adpop').classList.remove('show'); clearTimeout(popT); }
+setInterval(rotateAd, 9000);
+setInterval(()=>{
+  const n = curName(); const busy = document.getElementById('sheet').classList.contains('show') || document.getElementById('alert').classList.contains('show');
+  if(adsOn() && state.user && SCREENS[n] && SCREENS[n].tabbar && !busy && Date.now() - lastPop > 45000) showAdPop();
+}, 5000);
 
 /* ================= JOURNEY (side panel) ================= */
 const JOURNEY = [
