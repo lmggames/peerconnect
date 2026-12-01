@@ -54,6 +54,7 @@ body{
 .focus-btn{position:fixed;right:16px;bottom:16px;z-index:50;background:rgba(255,253,249,.9);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:600 12px var(--sans);color:var(--teal);cursor:pointer}
 body.focus .panel{display:none}
 @media (max-width:1180px){.panel{display:none}.focus-btn{display:none}}
+#qrBigCode img,#qrBigCode canvas{display:block}
 
 /* ---------- PHONE ---------- */
 .phone-wrap{position:relative;flex:none}
@@ -321,6 +322,11 @@ details p{margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.45}
       <p style="margin-bottom:10px">Tap a step to jump to it in the live app.</p>
       <div class="journey" id="journey"></div>
     </div>
+    <div class="card" style="text-align:center">
+      <h3 style="justify-content:center">Try it on your phone</h3>
+      <div id="qr" style="display:inline-block;background:#fff;padding:10px;border-radius:14px"></div>
+      <p style="margin:8px 0 0;font-size:12.5px">Scan with the camera · lmggames.github.io/peerconnect</p>
+    </div>
     <div class="card peach">
       <h3><svg width="20" height="20"><use href="#i-bulb"/></svg> Our Solution</h3>
       <p>A peer learning platform where students can both teach and learn.</p>
@@ -376,6 +382,13 @@ details p{margin:8px 0 0;font-size:14px;color:var(--ink-2);line-height:1.45}
   </aside>
 </div>
 <button class="focus-btn" onclick="document.body.classList.toggle('focus');fitPhone()">Focus mode (F)</button>
+<button class="focus-btn" style="right:150px" onclick="toggleQR()">Show QR (Q)</button>
+<div id="qrBig" onclick="toggleQR()" style="position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;background:rgba(143,188,182,.97);cursor:pointer">
+  <div style="display:flex;align-items:center;gap:14px"><svg width="64" height="54" viewBox="0 0 64 54"><use href="#logo"/></svg><span style="font-family:var(--serif);font-size:46px;color:var(--teal);font-weight:600">PeerConnect</span></div>
+  <div id="qrBigCode" style="background:#fff;padding:22px;border-radius:28px;box-shadow:0 20px 50px rgba(20,50,46,.25)"></div>
+  <div style="font-family:var(--serif);font-size:26px;color:var(--ink)">Scan to try it on your phone</div>
+  <div style="font-size:18px;color:var(--ink-2)">lmggames.github.io/peerconnect</div>
+</div>
 
 <!-- ICON SPRITE -->
 <svg width="0" height="0" style="position:absolute">
@@ -897,7 +910,7 @@ function sendMsg(id, text){
   refresh();
   setTimeout(()=>{ ui.typing[id]=true; if(curName()==='chat') refresh(); }, 500);
   setTimeout(()=>{ ui.typing[id]=false; state.chats[id].push({f:'them',t:REPLIES[Math.floor(Math.random()*REPLIES.length)]}); save();
-    if(curName()==='chat') refresh(); else { state.unread[id]=(state.unread[id]||0)+1; save(); updateTabbar(curName()); if(state.settings.notif) showBanner(byId(id).name, state.chats[id].at(-1).t, 'i-chat'); } }, 1900);
+    if(curName()==='chat') refresh(); else { state.unread[id]=(state.unread[id]||0)+1; save(); updateTabbar(curName()); if(state.settings.notif) showBanner(byId(id).name, state.chats[id][state.chats[id].length-1].t, 'i-chat'); } }, 1900);
 }
 const curName = () => (document.querySelector('#view .screen.current')||{}).dataset?.name;
 
@@ -1038,10 +1051,23 @@ function fitPhone(){
 window.addEventListener('resize', fitPhone);
 document.addEventListener('keydown', e=>{
   if(e.target.matches('input,textarea')) return;
-  if(e.key==='Escape') closeSheet();
+  if(e.key==='Escape'){ closeSheet(); document.getElementById('qrBig').style.display='none'; }
+  if(e.key==='q'||e.key==='Q') toggleQR();
   if(e.key==='f'||e.key==='F'){ document.body.classList.toggle('focus'); fitPhone(); }
   if(['1','2','3','4','5'].includes(e.key)) JOURNEY[+e.key-1].go();
 });
+
+/* ================= QR (side panel) ================= */
+(function(){ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload=()=>{ try{
+    new QRCode(document.getElementById('qr'), {text:'https://lmggames.github.io/peerconnect/', width:150, height:150, colorDark:'#1f3b38', colorLight:'#ffffff'});
+    const side=Math.max(260, Math.min(460, window.innerHeight-300));
+    new QRCode(document.getElementById('qrBigCode'), {text:'https://lmggames.github.io/peerconnect/', width:side, height:side, colorDark:'#1f3b38', colorLight:'#ffffff'});
+  }catch(e){} };
+  s.onerror=()=>{ document.getElementById('qr').textContent='(QR needs internet)'; };
+  document.head.appendChild(s); })();
+
+function toggleQR(){ const q=document.getElementById('qrBig'); q.style.display = q.style.display==='flex' ? 'none' : 'flex'; }
 
 /* ================= BOOT ================= */
 buildJourney(); fitPhone(); applySettings();
