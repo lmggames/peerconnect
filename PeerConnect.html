@@ -63,7 +63,7 @@ body.focus .panel{display:none}
 .phone::after{content:"";position:absolute;left:-7px;top:160px;width:4px;height:60px;background:#2a2a2a;border-radius:3px 0 0 3px;box-shadow:0 80px 0 #2a2a2a}
 .screen-area{position:relative;width:100%;height:100%;border-radius:50px;overflow:hidden;background:var(--cream)}
 .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;background:#000;border-radius:20px;z-index:60}
-.statusbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 32px 0 44px;font-weight:600;font-size:16px;z-index:55;pointer-events:none;color:var(--ink)}
+.statusbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 32px 0 44px;font-weight:600;font-size:16px;z-index:55;pointer-events:none;color:var(--ink);background:linear-gradient(180deg, rgba(251,244,234,.97) 65%, rgba(251,244,234,0))}
 .statusbar .r{display:flex;gap:6px;align-items:center}
 .homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:#1d1d1d;z-index:80;opacity:.85;pointer-events:none}
 body.bare .stage{padding:0}
@@ -211,6 +211,12 @@ body.bare .screen-area{border-radius:0}
 .ad-cta{background:var(--teal);color:#fff;border:0;border-radius:999px;font:600 12.5px var(--sans);padding:7px 12px;cursor:pointer;flex:none}
 .ad-x{background:none;border:0;color:var(--ink-3);font-size:18px;line-height:1;cursor:pointer;padding:4px;flex:none}
 .phone.ads-on .screen .content{padding-bottom:170px}
+.mini-ad{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 12px 8px 8px;margin:14px 0;cursor:pointer;border:1px dashed rgba(31,59,56,.16);transition:transform .12s}
+.mini-ad:active{transform:scale(.98)}
+.mini-ad .ad-ic{width:34px;height:34px;font-size:18px;background:rgba(255,255,255,.75)}
+.mini-ad .ad-t b{font-size:13px}
+.mini-ad .ad-t > span{font-size:12px}
+.mini-ad .go{font-size:12.5px;font-weight:600;color:var(--teal);flex:none}
 .adpop{position:absolute;right:12px;bottom:160px;width:216px;z-index:45;background:var(--white);border-radius:20px;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,40,38,.18);padding:12px 12px 14px;transform:translateY(16px) scale(.96);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .adpop.show{opacity:1;transform:none;pointer-events:auto}
 .adpop .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -640,6 +646,7 @@ const SCREENS = {
         <div class="scard" style="background:var(--teal);color:#fff;border:0" onclick="sessionDetails('${up.id}')">
           <div class="top">${avatar(byId(up.with),46)}<div><b>${esc(up.subject)}</b><div class="when" style="color:#d8ebe7">with ${esc(byId(up.with).name)}</div><div class="when" style="color:#fff">${ic('i-cal',14)} ${fmtDate(up.date)} · ${up.time}</div></div>
           <span class="status ${up.status}" style="background:rgba(255,255,255,.2);color:#fff">${up.status}</span></div></div>`:''}
+      ${adsOn()?inlineAd(3):''}
       <div class="section-h"><h4>Quick Access</h4></div>
       <div class="quick">
         <button onclick="tab('explore')"><span class="qi">${ic('i-search',22)}</span>Explore</button>
@@ -708,6 +715,7 @@ const SCREENS = {
             ? `<div class="stars">${[1,2,3,4,5].map(n=>`<button class="${n<=(s.rating||0)?'on':''}" onclick="rate('${s.id}',${n})">${ic('i-star',24)}</button>`).join('')}<span style="font-size:13px;color:var(--ink-3);align-self:center;margin-left:6px">${s.rating?'Thanks for rating!':'Rate this session'}</span></div>`
             : `<div class="acts"><button class="btn secondary" onclick="sessionDetails('${s.id}')">View Details</button><button class="btn danger" onclick="cancelSession('${s.id}')">Cancel</button></div>`}
         </div>`;}).join('')}
+      ${adsOn()?inlineAd(5):''}
       ${ui.sessTab==='upcoming'?`<div class="empty">${ic('i-cal',56)}<b>${up.length?'That’s everything!':'All caught up!'}</b>${up.length?'Find more learning partners in Explore.':'Check back for new sessions.'}<div style="margin-top:14px"><button class="btn primary sm" style="margin:auto" onclick="tab('explore')">Find a partner</button></div></div>`:''}
     </div>`;}},
 
@@ -721,6 +729,7 @@ const SCREENS = {
         <div class="row" onclick="openChat('${id}')">${avatar(s,52,true)}<div class="meta"><b>${esc(s.name)}</b><span style="${un?'color:var(--ink);font-weight:600':''}">${last.f==='me'?'You: ':''}${esc(last.t)}</span></div>
         ${un?`<span class="badge" style="background:var(--teal);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700">${un}</span>`:`<span style="color:#c4bcb0">${ic('i-chev',18)}</span>`}</div>`;}).join('')
       : `<div class="empty">${ic('i-chat',56)}<b>No messages yet</b>Say hi to a learning partner!</div>`}
+      ${adsOn()?inlineAd(6):''}
     </div>`;}},
 
   /* ---------- CHAT ---------- */
@@ -957,6 +966,9 @@ const ADS = [
   {name:'QuantPrep', text:'Mock exams for your Stats final', long:'Timed practice exams with step-by-step solutions. 20% off with your student email.', cta:'Learn more', icon:'📊', bg:'#e4def3'},
   {name:'Campus Print Co.', text:'Print your slides for 5¢ a page', long:'Upload your deck, pick it up on campus in 30 minutes.', cta:'Order', icon:'🖨️', bg:'#e8efe0'},
   {name:'CareerLaunch Fair', text:'Meet 40+ recruiters on campus', long:'Bring your CV and meet companies hiring interns this spring. Free entry.', cta:'Register', icon:'💼', bg:'#f6dcd5'},
+  {name:'FitCampus Gym', text:'Student membership from €19/month', long:'Clear your head between study sessions. No joining fee for students this month.', cta:'Join', icon:'🏋️', bg:'#dfeaf3'},
+  {name:'NoteNest', text:'Share class notes with your study group', long:'Sync notes, highlights and flashcards with your PeerConnect partners.', cta:'Download', icon:'📝', bg:'#f3ecd0'},
+  {name:'MealMate', text:'Lunch deals near campus from €6', long:'Daily student menus at cafés around campus. Show your student card.', cta:'See deals', icon:'🥗', bg:'#e3efdc'},
 ];
 let adIdx = 0, adClosedUntil = 0, lastPop = Date.now(), popIdx = 2, popT;
 const adsOn = () => !state.settings.premium;
@@ -980,6 +992,8 @@ function closeAdBar(){ adClosedUntil = Date.now() + 60000; updateAd(); }
 function adClick(i){ hideAdPop(); showBanner(ADS[i].name, 'Opening sponsor offer… (demo ad)', 'i-gem'); }
 function nativeAd(){ const a = ADS[(adIdx + 1) % ADS.length];
   return `<div class="row" style="background:${a.bg};border-color:transparent" onclick="adClick(${ADS.indexOf(a)})"><div class="ad-ic" style="width:54px;height:54px;border-radius:50%;background:var(--white);font-size:26px">${a.icon}</div><div class="meta"><b>${esc(a.name)} <span class="ad-tag">SPONSORED</span></b><span>${esc(a.text)}</span></div><button class="pill">${esc(a.cta)}</button></div>`; }
+function inlineAd(off){ const a = ADS[(adIdx + off) % ADS.length];
+  return `<div class="mini-ad" style="background:${a.bg}" onclick="adClick(${ADS.indexOf(a)})"><div class="ad-ic">${a.icon}</div><div class="ad-t"><b>${esc(a.name)}<span class="ad-tag">AD</span></b><span>${esc(a.text)}</span></div><span class="go">${esc(a.cta)} ›</span></div>`; }
 function showAdPop(){
   const a = ADS[popIdx % ADS.length]; popIdx++;
   const p = document.getElementById('adpop');
