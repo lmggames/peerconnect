@@ -785,7 +785,7 @@ const SCREENS = {
         ${row('#7a6aa8','i-access','Accessibility','Larger text',`<button class="toggle ${st.large?'on':''}"></button>`,"toggleSetting('large')")}
       </div>
       <div class="list">
-        ${row('#e3a83b','i-gem','PeerConnect Premium','No ads · €2.99/month',`<button class="toggle ${st.premium?'on':''}"></button>`,"toggleSetting('premium')")}
+        ${row('#e3a83b','i-gem','PeerConnect Premium','No ads · £9.99/month',`<button class="toggle ${st.premium?'on':''}"></button>`,"toggleSetting('premium')")}
       </div>
       <div class="list">
         ${row('#6f8f5e','i-help','Help & Support','',chev,"openHelp()")}
@@ -979,9 +979,9 @@ const ADS = [
   {name:'QuantPrep', text:'Mock exams for your Stats final', long:'Timed practice exams with step-by-step solutions. 20% off with your student email.', cta:'Learn more', icon:'📊', bg:'#e4def3'},
   {name:'Campus Print Co.', text:'Print your slides for 5¢ a page', long:'Upload your deck, pick it up on campus in 30 minutes.', cta:'Order', icon:'🖨️', bg:'#e8efe0'},
   {name:'CareerLaunch Fair', text:'Meet 40+ recruiters on campus', long:'Bring your CV and meet companies hiring interns this spring. Free entry.', cta:'Register', icon:'💼', bg:'#f6dcd5'},
-  {name:'FitCampus Gym', text:'Student membership from €19/month', long:'Clear your head between study sessions. No joining fee for students this month.', cta:'Join', icon:'🏋️', bg:'#dfeaf3'},
+  {name:'FitCampus Gym', text:'Student membership from £19/month', long:'Clear your head between study sessions. No joining fee for students this month.', cta:'Join', icon:'🏋️', bg:'#dfeaf3'},
   {name:'NoteNest', text:'Share class notes with your study group', long:'Sync notes, highlights and flashcards with your PeerConnect partners.', cta:'Download', icon:'📝', bg:'#f3ecd0'},
-  {name:'MealMate', text:'Lunch deals near campus from €6', long:'Daily student menus at cafés around campus. Show your student card.', cta:'See deals', icon:'🥗', bg:'#e3efdc'},
+  {name:'MealMate', text:'Lunch deals near campus from £6', long:'Daily student menus at cafés around campus. Show your student card.', cta:'See deals', icon:'🥗', bg:'#e3efdc'},
 ];
 let adIdx = 0, adClosedUntil = 0, lastPop = Date.now(), popIdx = 2, popT;
 const adsOn = () => !state.settings.premium;
